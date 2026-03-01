@@ -34,9 +34,21 @@ namespace xarm_planner
         XArmPlanner(const std::string& group_name);
         ~XArmPlanner() {};
 
-        bool planJointTarget(const std::vector<double>& joint_target);
-        bool planPoseTarget(const geometry_msgs::msg::Pose& pose_target);
-        bool planPoseTargets(const std::vector<geometry_msgs::msg::Pose>& pose_target_vector);
+        bool planJointTarget(
+            const std::vector<double>& joint_target,
+            double velocity_scale = 0.0,
+            double acceleration_scale = 0.0
+        );
+        bool planPoseTarget(
+            const geometry_msgs::msg::Pose& pose_target,
+            double velocity_scale = 0.0,
+            double acceleration_scale = 0.0
+        );
+        bool planPoseTargets(
+            const std::vector<geometry_msgs::msg::Pose>& pose_target_vector,
+            double velocity_scale = 0.0,
+            double acceleration_scale = 0.0
+        );
         bool planCartesianPath(const std::vector<geometry_msgs::msg::Pose>& pose_target_vector);
 
         bool executePath(bool wait = true);

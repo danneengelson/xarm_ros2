@@ -3,6 +3,8 @@
 
 # list of target joint positions in radian.
 float64[] target
+float32 velocity_scale      # optional (0 => use planner default)
+float32 acceleration_scale  # optional (0 => use planner default)
 
 ---
 

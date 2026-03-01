@@ -6,13 +6,36 @@
  ============================================================================*/
  
 #include "xarm_planner/xarm_planner.h"
-
 namespace xarm_planner
 {
 const double jump_threshold = 0.0;
 const double eef_step = 0.005;
-const double max_velocity_scaling_factor = 0.3;  // [move_group_interface] default is 0.1
-const double max_acceleration_scaling_factor = 0.1;  // [move_group_interface] default is 0.1
+const double max_velocity_scaling_factor = 0.3;  // restored planner default
+const double max_acceleration_scaling_factor = 0.1;  // restored planner default
+
+static double resolve_scale(double requested, double fallback)
+{
+    if (requested <= 0.0) {
+        return fallback;
+    }
+    if (requested < 0.01) {
+        return 0.01;
+    }
+    if (requested > 1.0) {
+        return 1.0;
+    }
+    return requested;
+}
+
+static void apply_scaling(
+    const std::shared_ptr<moveit::planning_interface::MoveGroupInterface>& move_group,
+    double velocity_scale,
+    double acceleration_scale
+)
+{
+    move_group->setMaxVelocityScalingFactor(resolve_scale(velocity_scale, max_velocity_scaling_factor));
+    move_group->setMaxAccelerationScalingFactor(resolve_scale(acceleration_scale, max_acceleration_scaling_factor));
+}
 
 XArmPlanner::XArmPlanner(const rclcpp::Node::SharedPtr& node, const std::string& group_name)
     : node_(node)
@@ -38,8 +61,13 @@ void XArmPlanner::init(const std::string& group_name)
     move_group_->setMaxAccelerationScalingFactor(max_acceleration_scaling_factor);
 }
 
-bool XArmPlanner::planJointTarget(const std::vector<double>& joint_target)
+bool XArmPlanner::planJointTarget(
+    const std::vector<double>& joint_target,
+    double velocity_scale,
+    double acceleration_scale
+)
 {
+    apply_scaling(move_group_, velocity_scale, acceleration_scale);
     bool success = move_group_->setJointValueTarget(joint_target);
     if (!success)
         RCLCPP_WARN(node_->get_logger(), "setJointValueTarget: out of bounds");
@@ -50,8 +78,13 @@ bool XArmPlanner::planJointTarget(const std::vector<double>& joint_target)
     return success;
 }
 
-bool XArmPlanner::planPoseTarget(const geometry_msgs::msg::Pose& pose_target)
+bool XArmPlanner::planPoseTarget(
+    const geometry_msgs::msg::Pose& pose_target,
+    double velocity_scale,
+    double acceleration_scale
+)
 {
+    apply_scaling(move_group_, velocity_scale, acceleration_scale);
     bool success = move_group_->setPoseTarget(pose_target);
     if (!success)
         RCLCPP_WARN(node_->get_logger(), "setPoseTarget: out of bounds");
@@ -62,8 +95,13 @@ bool XArmPlanner::planPoseTarget(const geometry_msgs::msg::Pose& pose_target)
     return success;
 }
 
-bool XArmPlanner::planPoseTargets(const std::vector<geometry_msgs::msg::Pose>& pose_target_vector)
+bool XArmPlanner::planPoseTargets(
+    const std::vector<geometry_msgs::msg::Pose>& pose_target_vector,
+    double velocity_scale,
+    double acceleration_scale
+)
 {
+    apply_scaling(move_group_, velocity_scale, acceleration_scale);
     bool success = move_group_->setPoseTargets(pose_target_vector);
     if (!success)
         RCLCPP_WARN(node_->get_logger(), "setPoseTargets: out of bounds");

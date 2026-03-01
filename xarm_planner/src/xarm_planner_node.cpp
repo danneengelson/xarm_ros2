@@ -68,14 +68,18 @@ XArmPlannerRunner::XArmPlannerRunner(rclcpp::Node::SharedPtr& node)
 
 bool XArmPlannerRunner::do_pose_plan(const std::shared_ptr<xarm_msgs::srv::PlanPose::Request> req, std::shared_ptr<xarm_msgs::srv::PlanPose::Response> res)
 {
-    bool success = xarm_planner_->planPoseTarget(req->target);
+    bool success = xarm_planner_->planPoseTarget(
+        req->target, req->velocity_scale, req->acceleration_scale
+    );
     res->success = success;
     return success;
 }
 
 bool XArmPlannerRunner::do_joint_plan(const std::shared_ptr<xarm_msgs::srv::PlanJoint::Request> req, std::shared_ptr<xarm_msgs::srv::PlanJoint::Response> res)
 {
-    bool success = xarm_planner_->planJointTarget(req->target);
+    bool success = xarm_planner_->planJointTarget(
+        req->target, req->velocity_scale, req->acceleration_scale
+    );
     res->success = success;
     return success;
 }
