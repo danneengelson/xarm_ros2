@@ -16,7 +16,14 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
     robot_ip = LaunchConfiguration('robot_ip')
     hw_ns = LaunchConfiguration('hw_ns', default='ufactory')
-    
+    # Was accepted by callers (e.g. run.launch.py passes add_gripper:='true')
+    # but never forwarded here, so _robot_moveit_realmove.launch.py always
+    # saw its own default=False and the driver never registered the
+    # open/close/stop_lite6_gripper ROS services (see xarm_driver.cpp,
+    # add_gripper gates that). That's why those services were never
+    # reachable regardless of anything on the robodice side.
+    add_gripper = LaunchConfiguration('add_gripper', default=False)
+
     # robot moveit realmove launch
     # xarm_moveit_config/launch/_robot_moveit_realmove.launch.py
     robot_moveit_realmove_launch = IncludeLaunchDescription(
@@ -27,6 +34,7 @@ def generate_launch_description():
             'robot_type': 'lite',
             'hw_ns': hw_ns,
             'no_gui_ctrl': 'false',
+            'add_gripper': add_gripper,
         }.items(),
     )
     
